@@ -27,7 +27,7 @@ Built with **Rust + Tauri v2 + PixiJS / Spine 4.2**
 
 <br />
 
-<img src="docs/preview.png" alt="SCHALE Desktop Preview — Hoshino (Summer) Lobby, Dark Glass BGM Player & Persistent Dock" width="880" />
+<img src="docs/preview.jpg" alt="SCHALE Desktop Preview — Live Windows 11 Desktop Shell, Dark Glass BGM Player & Persistent Dock" width="900" />
 
 </div>
 
