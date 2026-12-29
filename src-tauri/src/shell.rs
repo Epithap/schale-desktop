@@ -16,9 +16,9 @@ use windows::{
         FindWindowW, GetClassNameW, GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindow,
         GetWindowLongW, GetWindowRect, IsIconic, IsWindowVisible, IsZoomed, SetWindowLongW,
         SetWindowPos, ShowWindow, SystemParametersInfoW, GWL_EXSTYLE, GWL_STYLE, GW_HWNDNEXT,
-        GW_OWNER, HWND_BOTTOM, HWND_TOP, HWND_TOPMOST, SM_CXSCREEN, SM_CYSCREEN, SPIF_SENDCHANGE,
-        SPI_SETWORKAREA, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE, SW_SHOW,
-        SW_SHOWNOACTIVATE, WS_EX_TOOLWINDOW, WS_MINIMIZEBOX,
+        GW_OWNER, HWND_BOTTOM, HWND_NOTOPMOST, HWND_TOPMOST, SM_CXSCREEN, SM_CYSCREEN,
+        SPIF_SENDCHANGE, SPI_SETWORKAREA, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW,
+        SW_HIDE, SW_SHOW, SW_SHOWNOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_MINIMIZEBOX,
     },
 };
 
@@ -60,6 +60,26 @@ fn is_desktop_shell_window(hwnd: HWND) -> bool {
     matches!(
         cls.as_str(),
         "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd"
+    )
+}
+
+#[cfg(windows)]
+fn is_system_overlay_window(hwnd: HWND) -> bool {
+    if hwnd.0.is_null() {
+        return false;
+    }
+    let mut buf = [0u16; 64];
+    let len = unsafe { GetClassNameW(hwnd, &mut buf) };
+    if len <= 0 {
+        return false;
+    }
+    let cls = String::from_utf16_lossy(&buf[..len as usize]);
+    matches!(
+        cls.as_str(),
+        "Windows.UI.Core.CoreWindow"
+            | "NotifyIconOverflowWindow"
+            | "XamlExplorerHostIslandWindow"
+            | "MultitaskingViewFrame"
     )
 }
 
@@ -109,9 +129,11 @@ fn raise_lobby_above_desktop() {
     let hwnd = hwnd_from_isize(mh_val);
     unsafe {
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        // Use HWND_TOPMOST so Windows 11 DWM Show Desktop (Win+D) cannot hide main behind the wallpaper,
+        // while keeping SWP_NOACTIVATE so a second Win+D cleanly restores apps.
         let _ = SetWindowPos(
             hwnd,
-            HWND_TOP,
+            HWND_TOPMOST,
             0,
             0,
             sw,
@@ -348,9 +370,19 @@ pub fn send_lobby_to_bottom() {
     if val == 0 {
         return;
     }
+    let hwnd = hwnd_from_isize(val);
     unsafe {
         let _ = SetWindowPos(
-            hwnd_from_isize(val),
+            hwnd,
+            HWND_NOTOPMOST,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE,
+        );
+        let _ = SetWindowPos(
+            hwnd,
             HWND_BOTTOM,
             0,
             0,
@@ -505,6 +537,7 @@ pub fn activate_shell_mode(app: &AppHandle) {
 pub fn deactivate_shell_mode(app: &AppHandle) {
     SHELL_ACTIVE.store(false, Ordering::SeqCst);
     DOCK_VISIBLE.store(false, Ordering::SeqCst);
+    send_lobby_to_bottom();
     show_windows_taskbar();
     restore_windows_work_area();
 
@@ -563,8 +596,11 @@ pub fn start_taskbar_watchdog() {
                 let dock_hwnd = hwnd_from_isize(dh_val);
 
                 if is_desktop_shell_window(fg) {
+                    let is_topmost = mh_val != 0
+                        && ((GetWindowLongW(main_hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST.0) != 0);
                     let main_bad = mh_val != 0
-                        && (IsIconic(main_hwnd).as_bool()
+                        && (!is_topmost
+                            || IsIconic(main_hwnd).as_bool()
                             || !IsWindowVisible(main_hwnd).as_bool()
                             || is_window_behind(main_hwnd, fg));
                     if main_bad {
@@ -573,7 +609,8 @@ pub fn start_taskbar_watchdog() {
                     let dock_bad = dh_val != 0
                         && (!DOCK_VISIBLE.load(Ordering::SeqCst)
                             || !IsWindowVisible(dock_hwnd).as_bool()
-                            || IsIconic(dock_hwnd).as_bool());
+                            || IsIconic(dock_hwnd).as_bool()
+                            || (mh_val != 0 && is_window_behind(dock_hwnd, main_hwnd)));
                     if dock_bad {
                         show_dock_topmost();
                     }
@@ -586,6 +623,7 @@ pub fn start_taskbar_watchdog() {
                     && !fg.0.is_null()
                     && fg.0 as isize != mh_val
                     && fg.0 as isize != dh_val
+                    && !is_system_overlay_window(fg)
                 {
                     let owned_by_main = match GetWindow(fg, GW_OWNER) {
                         Ok(owner) => owner.0 as isize == mh_val,

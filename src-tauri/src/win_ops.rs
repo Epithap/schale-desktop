@@ -161,6 +161,7 @@ pub fn launch_exe(path: String) -> Result<(), String> {
     if trimmed.is_empty() {
         return Err("Empty path".into());
     }
+    crate::shell::send_lobby_to_bottom();
     #[cfg(windows)]
     {
         if trimmed.to_lowercase().starts_with("shell:") {
@@ -316,6 +317,7 @@ pub async fn list_running_windows() -> Vec<RunningWindow> {
 
 #[tauri::command]
 pub fn focus_window(hwnd: isize) {
+    crate::shell::send_lobby_to_bottom();
     #[cfg(windows)]
     unsafe {
         let h = HWND(hwnd as *mut std::ffi::c_void);
@@ -925,6 +927,9 @@ fn send_win_combo(key: VIRTUAL_KEY) {
 
 #[tauri::command]
 pub fn open_system_action(action: String) -> Result<(), String> {
+    if !matches!(action.as_str(), "win_a" | "win_k" | "win_p" | "win_n" | "win_v") {
+        crate::shell::send_lobby_to_bottom();
+    }
     #[cfg(windows)]
     match action.as_str() {
         "win_a" => {
