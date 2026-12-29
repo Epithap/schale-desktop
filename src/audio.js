@@ -16,8 +16,16 @@ class BAAudioEngine {
     this.customTrackUrl = null;
     this.playlistUrl = null;
     this.currentAudioSrc = null;
+    this.loopOne = false;
     this.onTrackEnded = null;
     this.onTimeUpdate = null;
+  }
+
+  setLoopOne(val) {
+    this.loopOne = Boolean(val);
+    if (this.htmlAudio && !this.customTrackUrl) {
+      this.htmlAudio.loop = this.loopOne;
+    }
   }
 
   _effectiveBgmVol() {
@@ -88,7 +96,7 @@ class BAAudioEngine {
     this.playlistUrl = url || null;
     if (this.customTrackUrl) return;
     if (!this.playlistUrl) return;
-    const el = this._ensureHtmlAudio(this.playlistUrl, false);
+    const el = this._ensureHtmlAudio(this.playlistUrl, this.loopOne);
     try { el.currentTime = 0; } catch {}
     if (autoplay || (this.bgmPlaying && !this.externalDucked && !this.muted)) {
       this.stopSynth();
@@ -112,7 +120,7 @@ class BAAudioEngine {
       return;
     }
     if (this.playlistUrl) {
-      const el = this._ensureHtmlAudio(this.playlistUrl, false);
+      const el = this._ensureHtmlAudio(this.playlistUrl, this.loopOne);
       try { el.currentTime = 0; } catch {}
       if (this.bgmPlaying && !this.externalDucked && !this.muted) {
         this.stopSynth();
@@ -224,7 +232,7 @@ class BAAudioEngine {
     }
     if (this.playlistUrl) {
       this.stopSynth();
-      this._ensureHtmlAudio(this.playlistUrl, false);
+      this._ensureHtmlAudio(this.playlistUrl, this.loopOne);
       this.startCustomAudio();
       return;
     }

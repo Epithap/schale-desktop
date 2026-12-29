@@ -216,7 +216,7 @@
                 <div class="music-name" id="trackTitle">Constant Moderato</div>
                 <div class="music-artist-row">
                   <span class="music-artist" id="trackArtist">Mitsukiyo</span>
-                  <span class="music-source-chip" id="musicSourceTag" role="button" tabindex="0" title="Pilih lagu Blue Archive OST (16 lagu offline)">BA OST</span>
+                  <span class="music-source-chip" id="musicSourceTag" role="button" tabindex="0" title="Pilih dari 100 lagu Blue Archive OST offline">BA OST</span>
                 </div>
               </div>
               <div class="music-actions">
@@ -242,7 +242,34 @@
           </div>
         </div>
 
-        <div class="bgm-playlist-pop" id="bgmPlaylistPop" role="listbox" aria-label="Blue Archive OST Playlist"></div>
+        <div class="music-subbar" aria-label="Offline OST Controls">
+          <button type="button" class="music-select-btn" id="selectMusicBtn" title="Pilih lagu dari 100 Blue Archive OST offline">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+            <span>Select Music</span>
+            <span class="music-count-pill" id="musicCountPill">100 OST</span>
+          </button>
+          <button type="button" class="music-mini-toggle" id="shuffleBgmBtn" title="Acak lagu (Shuffle)" aria-label="Shuffle">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 3 21 3 21 8"/>
+              <line x1="4" y1="20" x2="21" y2="3"/>
+              <polyline points="21 16 21 21 16 21"/>
+              <line x1="15" y1="15" x2="21" y2="21"/>
+              <line x1="4" y1="4" x2="9" y2="9"/>
+            </svg>
+          </button>
+          <button type="button" class="music-mini-toggle" id="loopBgmBtn" title="Ulangi 1 lagu (Loop)" aria-label="Loop one">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"/>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+              <polyline points="7 23 3 19 7 15"/>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+            </svg>
+          </button>
+        </div>
       </section>
 
       <!-- 5. BOTTOM DYNAMIC DOUBLE-LAYER DOCK (Apps + Smart Folders + Add Button) -->
@@ -675,7 +702,7 @@
                   <button type="button" class="ba-switch on" id="setSfx"></button>
                 </div>
                 <div class="setting-row">
-                  <div><div class="setting-title">Lobby BGM</div><div class="setting-desc">Blue Archive OST offline (16 lagu, otomatis jeda saat Spotify aktif)</div></div>
+                  <div><div class="setting-title">Lobby BGM</div><div class="setting-desc">Blue Archive OST offline (100 lagu, otomatis jeda saat Spotify aktif)</div></div>
                   <button type="button" class="ba-switch" id="setBgm"></button>
                 </div>
                 <div class="setting-row">
@@ -869,6 +896,56 @@
           </div>
         </div>
       </div>
+      <!-- Blue Archive Offline OST Selector (100 Tracks + Spotify Handoff) -->
+      <div class="ba-modal" id="modal-music" role="dialog" aria-modal="true" style="width:560px;display:none;">
+        <div class="ba-modal-head">
+          <div class="folder-head-title">
+            <div class="ba-modal-title">Blue Archive OST</div>
+            <span class="folder-count-badge" id="musicModalCountBadge">100 LAGU</span>
+          </div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="music-now-card" id="musicNowCard">
+            <div class="music-now-thumb" id="musicNowThumb"></div>
+            <div class="music-now-meta">
+              <div class="music-now-kicker" id="musicNowKicker">OFFLINE BGM &bull; SIAP DIPUTAR</div>
+              <div class="music-now-title" id="musicNowTitle">Constant Moderato</div>
+              <div class="music-now-artist" id="musicNowArtist">Mitsukiyo</div>
+            </div>
+            <div class="music-now-actions">
+              <button type="button" class="music-mini-toggle" id="musicModalShuffleBtn" title="Shuffle">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              </button>
+              <button type="button" class="ba-btn ba-btn-cyan" id="musicModalPlayBtn" style="height:32px;padding:0 14px;font-size:11px;">Play</button>
+            </div>
+          </div>
+
+          <div class="start-search-wrap start-search-lg" style="margin-top:10px;margin-bottom:9px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+            <input type="text" class="ba-input" id="musicSearchInput" placeholder="Cari 100 lagu Blue Archive OST atau komposer..." autocomplete="off" />
+            <button type="button" class="search-clear-btn" id="musicSearchClear" aria-label="Hapus pencarian" title="Hapus pencarian">&times;</button>
+          </div>
+
+          <div class="music-filter-bar" id="musicFilterBar">
+            <button type="button" class="l2d-filter-pill active" data-mfilter="all">Semua</button>
+            <button type="button" class="l2d-filter-pill" data-mfilter="Mitsukiyo">Mitsukiyo</button>
+            <button type="button" class="l2d-filter-pill" data-mfilter="KARUT">KARUT</button>
+            <button type="button" class="l2d-filter-pill" data-mfilter="Nor">Nor</button>
+            <button type="button" class="l2d-filter-pill" data-mfilter="favorites">&#9733; Favorit</button>
+          </div>
+
+          <div class="music-list-sheet" id="musicTrackList"></div>
+
+          <div class="music-modal-note">
+            Semua lagu tersimpan offline. Saat <strong>Spotify</strong> memutar musik, player otomatis beralih ke Spotify.
+          </div>
+        </div>
+      </div>
+
       <!-- Shortcuts & Commands Cheat Sheet -->
       <div class="ba-modal" id="modal-shortcuts" role="dialog" aria-modal="true" style="width:660px;display:none;">
         <div class="ba-modal-head">

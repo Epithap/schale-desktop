@@ -753,38 +753,174 @@ document.addEventListener('click', (e) => {
 // SPOTIFY / SMTC STYLE BGM PLAYER
 // ============================================================
 const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-function renderBgmPlaylistPop() {
-  const popEl = $('#bgmPlaylistPop');
-  if (!popEl) return;
-  const rows = PLAYLIST.map((t, i) => `
-    <button type="button" class="bgm-pl-row ${i === trackIdx ? 'active' : ''}" data-ost-idx="${i}" role="option" aria-selected="${i === trackIdx}">
-      <span class="bgm-pl-num">${String(i + 1).padStart(2, '0')}</span>
-      <span class="bgm-pl-meta">
-        <span class="bgm-pl-name">${t.title}</span>
-        <span class="bgm-pl-artist">${t.artist}</span>
+let bgmShuffle = localStorage.getItem('ba_ost_shuffle') === '1';
+let bgmLoopOne = localStorage.getItem('ba_ost_loop') === '1';
+let bgmFavorites = loadJSON('ba_ost_favs_v1', []);
+if (!Array.isArray(bgmFavorites)) bgmFavorites = [];
+let musicFilter = 'all';
+let preferOfflineBgm = false;
+let lastMediaSession = null;
+
+function syncMusicToggleButtons() {
+  $('#shuffleBgmBtn')?.classList.toggle('active', bgmShuffle);
+  $('#musicModalShuffleBtn')?.classList.toggle('active', bgmShuffle);
+  $('#loopBgmBtn')?.classList.toggle('active', bgmLoopOne);
+  const pill = $('#musicCountPill');
+  if (pill) pill.textContent = `${PLAYLIST.length} OST`;
+  const badge = $('#musicModalCountBadge');
+  if (badge) badge.textContent = `${PLAYLIST.length} LAGU`;
+}
+
+function nextPlaylistIndex(step = 1) {
+  if (bgmShuffle && PLAYLIST.length > 1) {
+    let pick = trackIdx;
+    for (let i = 0; i < 6 && pick === trackIdx; i++) {
+      pick = Math.floor(Math.random() * PLAYLIST.length);
+    }
+    return pick;
+  }
+  return ((trackIdx + step) % PLAYLIST.length + PLAYLIST.length) % PLAYLIST.length;
+}
+
+function toggleBgmShuffle() {
+  audio.click();
+  bgmShuffle = !bgmShuffle;
+  localStorage.setItem('ba_ost_shuffle', bgmShuffle ? '1' : '0');
+  syncMusicToggleButtons();
+  showToast(bgmShuffle ? 'Shuffle OST: ON' : 'Shuffle OST: OFF');
+}
+
+function toggleBgmLoopOne() {
+  audio.click();
+  bgmLoopOne = !bgmLoopOne;
+  localStorage.setItem('ba_ost_loop', bgmLoopOne ? '1' : '0');
+  audio.setLoopOne(bgmLoopOne);
+  syncMusicToggleButtons();
+  showToast(bgmLoopOne ? 'Loop 1 Lagu: ON' : 'Loop 1 Lagu: OFF');
+}
+
+function toggleMusicFavorite(trackId) {
+  audio.click();
+  const exists = bgmFavorites.includes(trackId);
+  if (exists) bgmFavorites = bgmFavorites.filter((id) => id !== trackId);
+  else bgmFavorites.push(trackId);
+  saveJSON('ba_ost_favs_v1', bgmFavorites);
+  renderMusicModal();
+}
+
+function updateMusicNowCard() {
+  const t = PLAYLIST[trackIdx];
+  if (!t) return;
+  const thumb = $('#musicNowThumb');
+  const kicker = $('#musicNowKicker');
+  const title = $('#musicNowTitle');
+  const artist = $('#musicNowArtist');
+  const playBtn = $('#musicModalPlayBtn');
+  if (mediaSessionActive && lastMediaSession && lastMediaSession.title) {
+    const isSpotify = String(lastMediaSession.source_app || '').toLowerCase().includes('spotify');
+    if (thumb) {
+      thumb.style.background = lastMediaSession.cover_data_url
+        ? `url("${lastMediaSession.cover_data_url}") center / cover no-repeat`
+        : `url("${t.coverImg}") center / cover no-repeat`;
+    }
+    if (kicker) kicker.textContent = isSpotify ? (nativeMediaPlaying ? 'SPOTIFY AKTIF • LIVE' : 'SPOTIFY • DIJEDA') : 'MEDIA WINDOWS AKTIF';
+    if (title) title.textContent = lastMediaSession.title;
+    if (artist) artist.textContent = lastMediaSession.artist || lastMediaSession.source_app || 'Spotify';
+    if (playBtn) playBtn.textContent = nativeMediaPlaying ? 'Pause' : 'Play';
+    return;
+  }
+  if (thumb) thumb.style.background = t.coverImg ? `url("${t.coverImg}") center / cover no-repeat` : t.cover;
+  if (kicker) kicker.textContent = audio.bgmPlaying ? 'SEDANG DIPUTAR • OFFLINE OST' : 'OFFLINE OST • SIAP DIPUTAR';
+  if (title) title.textContent = t.title;
+  if (artist) artist.textContent = t.artist;
+  if (playBtn) playBtn.textContent = audio.bgmPlaying ? 'Pause' : 'Play';
+}
+
+function renderMusicModal() {
+  updateMusicNowCard();
+  syncMusicToggleButtons();
+  const wrap = $('#musicTrackList');
+  if (!wrap) return;
+  const rawQ = ($('#musicSearchInput')?.value || '').trim().toLowerCase();
+  const clearBtn = $('#musicSearchClear');
+  if (clearBtn) clearBtn.classList.toggle('visible', rawQ.length > 0);
+
+  $$('#musicFilterBar .l2d-filter-pill').forEach((p) => {
+    p.classList.toggle('active', p.dataset.mfilter === musicFilter);
+  });
+
+  const tokens = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+  const filtered = PLAYLIST.map((t, idx) => ({ t, idx })).filter(({ t }) => {
+    if (musicFilter === 'favorites' && !bgmFavorites.includes(t.id)) return false;
+    if (musicFilter !== 'all' && musicFilter !== 'favorites') {
+      if (!(t.artist || '').toLowerCase().includes(musicFilter.toLowerCase())) return false;
+    }
+    if (tokens.length) {
+      const hay = `${String(t.num || '').padStart(3, '0')} ${t.title} ${t.artist}`.toLowerCase();
+      if (!tokens.every((tk) => hay.includes(tk))) return false;
+    }
+    return true;
+  });
+
+  const badge = $('#musicModalCountBadge');
+  if (badge) badge.textContent = `${filtered.length} / ${PLAYLIST.length}`;
+
+  wrap.innerHTML = '';
+  if (!filtered.length) {
+    wrap.innerHTML = '<div style="text-align:center;color:var(--ba-muted);font-size:12px;padding:24px 12px;">Tidak ada lagu yang cocok.</div>';
+    return;
+  }
+
+  filtered.forEach(({ t, idx }) => {
+    const isActive = idx === trackIdx && !mediaSessionActive;
+    const isFav = bgmFavorites.includes(t.id);
+    const row = document.createElement('div');
+    row.className = `music-track-row${isActive ? ' active' : ''}`;
+    const leadHtml = isActive && audio.bgmPlaying
+      ? '<span class="music-row-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+      : `<span class="music-row-num">${String(t.num || idx + 1).padStart(2, '0')}</span>`;
+    row.innerHTML = `
+      ${leadHtml}
+      <span class="music-row-meta">
+        <span class="music-row-title"></span>
+        <span class="music-row-artist"></span>
       </span>
-      <span class="bgm-pl-dur">${fmtTime(t.duration)}</span>
-    </button>
-  `).join('');
-  popEl.innerHTML = `
-    <div class="bgm-pl-head">
-      <span class="bgm-pl-title">BLUE ARCHIVE OST &bull; ${PLAYLIST.length} LAGU</span>
-      <span class="bgm-pl-sub">Offline</span>
-    </div>
-    <div class="bgm-pl-list">${rows}</div>
-  `;
-  popEl.querySelectorAll('.bgm-pl-row').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
+      <span class="music-row-dur">${fmtTime(t.duration)}</span>
+      <button type="button" class="music-fav-btn${isFav ? ' active' : ''}" title="${isFav ? 'Hapus dari Favorit' : 'Tambah ke Favorit'}">${isFav ? '★' : '☆'}</button>
+    `;
+    row.querySelector('.music-row-title').textContent = t.title;
+    row.querySelector('.music-row-artist').textContent = t.artist;
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.music-fav-btn')) return;
       audio.click();
-      const idx = Number(btn.dataset.ostIdx);
+      preferOfflineBgm = true;
+      mediaSessionActive = false;
+      audio.setExternalMediaPlaying(false);
       selectPlaylistTrack(idx, { autoplay: true });
       $('#setBgm')?.classList.add('on');
       setPlayIcon(true);
-      popEl.classList.remove('open');
+      renderMusicModal();
+      showToast(`Memutar OST: ${t.title}`);
     });
+    row.querySelector('.music-fav-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMusicFavorite(t.id);
+    });
+    wrap.appendChild(row);
   });
 }
+
+function openMusicModal() {
+  audio.click();
+  renderMusicModal();
+  openModal('music');
+  setTimeout(() => {
+    const active = $('#musicTrackList .music-track-row.active');
+    if (active) active.scrollIntoView({ block: 'center' });
+    $('#musicSearchInput')?.focus();
+  }, 60);
+}
+
 function syncBgmProgressUI(cur, dur) {
   const t = PLAYLIST[trackIdx];
   const safeDur = dur > 0 ? dur : (t ? t.duration : 1);
@@ -810,14 +946,7 @@ function renderTrack() {
   const realDur = audio.customTrackUrl ? 0 : audio.getBgmDuration();
   const realCur = audio.customTrackUrl ? 0 : audio.getBgmTime();
   syncBgmProgressUI(realDur > 0 ? realCur : trackSec, realDur > 0 ? realDur : t.duration);
-  const popEl = $('#bgmPlaylistPop');
-  if (popEl) {
-    popEl.querySelectorAll('.bgm-pl-row').forEach((row, i) => {
-      const active = i === trackIdx;
-      row.classList.toggle('active', active);
-      row.setAttribute('aria-selected', String(active));
-    });
-  }
+  if ($('#modal-music')?.style.display === 'flex') updateMusicNowCard();
 }
 function selectPlaylistTrack(idx, { autoplay = false } = {}) {
   trackIdx = ((idx % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
@@ -840,6 +969,7 @@ function setPlayIcon(playing) {
     tag.textContent = label;
     tag.classList.remove('is-spotify');
   }
+  if ($('#modal-music')?.style.display === 'flex') updateMusicNowCard();
 }
 function toggleBgm() {
   if (isTauri() && mediaSessionActive) {
@@ -849,12 +979,15 @@ function toggleBgm() {
     return;
   }
   const playing = audio.toggleBgm();
+  if (playing) preferOfflineBgm = true;
   $('#setBgm').classList.toggle('on', playing);
   setPlayIcon(playing);
 }
+audio.setLoopOne(bgmLoopOne);
 audio.onTrackEnded = () => {
-  if (mediaSessionActive || audio.customTrackUrl) return;
-  selectPlaylistTrack(trackIdx + 1, { autoplay: true });
+  if (mediaSessionActive || audio.customTrackUrl || bgmLoopOne) return;
+  selectPlaylistTrack(nextPlaylistIndex(1), { autoplay: true });
+  if ($('#modal-music')?.style.display === 'flex') renderMusicModal();
 };
 audio.onTimeUpdate = (cur, dur) => {
   if (mediaSessionActive || audio.customTrackUrl) return;
@@ -862,6 +995,10 @@ audio.onTimeUpdate = (cur, dur) => {
   syncBgmProgressUI(cur, dur);
 };
 $('#playTrack').addEventListener('click', toggleBgm);
+$('#musicModalPlayBtn')?.addEventListener('click', () => {
+  toggleBgm();
+  renderMusicModal();
+});
 $('#trackCover')?.addEventListener('click', toggleBgm);
 $('#trackCover')?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
@@ -869,30 +1006,35 @@ $('#trackCover')?.addEventListener('keydown', (e) => {
     toggleBgm();
   }
 });
+$('#selectMusicBtn')?.addEventListener('click', openMusicModal);
 $('#musicSourceTag')?.addEventListener('click', (e) => {
-  if (mediaSessionActive) return;
   e.stopPropagation();
-  audio.click();
-  const popEl = $('#bgmPlaylistPop');
-  if (!popEl) return;
-  if (!popEl.children.length) renderBgmPlaylistPop();
-  popEl.classList.toggle('open');
-  if (popEl.classList.contains('open')) {
-    const active = popEl.querySelector('.bgm-pl-row.active');
-    if (active) active.scrollIntoView({ block: 'nearest' });
-  }
+  openMusicModal();
 });
 $('#musicSourceTag')?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
-    $('#musicSourceTag').click();
+    openMusicModal();
   }
 });
-document.addEventListener('click', (e) => {
-  const popEl = $('#bgmPlaylistPop');
-  if (popEl && popEl.classList.contains('open') && !popEl.contains(e.target) && !e.target.closest('#musicSourceTag')) {
-    popEl.classList.remove('open');
+$('#shuffleBgmBtn')?.addEventListener('click', toggleBgmShuffle);
+$('#musicModalShuffleBtn')?.addEventListener('click', toggleBgmShuffle);
+$('#loopBgmBtn')?.addEventListener('click', toggleBgmLoopOne);
+$('#musicSearchInput')?.addEventListener('input', renderMusicModal);
+$('#musicSearchClear')?.addEventListener('click', () => {
+  audio.click();
+  if ($('#musicSearchInput')) {
+    $('#musicSearchInput').value = '';
+    renderMusicModal();
+    $('#musicSearchInput').focus();
   }
+});
+$$('#musicFilterBar .l2d-filter-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    audio.click();
+    musicFilter = btn.dataset.mfilter || 'all';
+    renderMusicModal();
+  });
 });
 $('#prevTrack').addEventListener('click', () => {
   audio.click();
@@ -900,7 +1042,8 @@ $('#prevTrack').addEventListener('click', () => {
     mediaControl('prev');
     return;
   }
-  selectPlaylistTrack(trackIdx - 1, { autoplay: audio.bgmPlaying });
+  preferOfflineBgm = true;
+  selectPlaylistTrack(nextPlaylistIndex(-1), { autoplay: audio.bgmPlaying });
 });
 $('#nextTrack').addEventListener('click', () => {
   audio.click();
@@ -908,7 +1051,8 @@ $('#nextTrack').addEventListener('click', () => {
     mediaControl('next');
     return;
   }
-  selectPlaylistTrack(trackIdx + 1, { autoplay: audio.bgmPlaying });
+  preferOfflineBgm = true;
+  selectPlaylistTrack(nextPlaylistIndex(1), { autoplay: audio.bgmPlaying });
 });
 $('#trackScrub').addEventListener('click', (e) => {
   if (isTauri() && mediaSessionActive) return;
@@ -923,9 +1067,11 @@ $('#trackScrub').addEventListener('click', (e) => {
 async function pollMediaSession() {
   if (!isTauri()) return;
   const m = await getMediaSession();
+  lastMediaSession = m && m.title ? m : null;
   if (!m || !m.title) {
     const wasActive = mediaSessionActive;
     mediaSessionActive = false;
+    preferOfflineBgm = false;
     audio.setExternalMediaPlaying(false);
     if (wasActive) {
       renderTrack();
@@ -933,10 +1079,17 @@ async function pollMediaSession() {
     }
     return;
   }
+  if (m.playing) {
+    preferOfflineBgm = false;
+  } else if (preferOfflineBgm && audio.bgmPlaying) {
+    // User explicitly chose offline BA OST while Spotify is paused in the background.
+    mediaSessionActive = false;
+    audio.setExternalMediaPlaying(false);
+    return;
+  }
   mediaSessionActive = true;
   nativeMediaPlaying = Boolean(m.playing);
   audio.setExternalMediaPlaying(nativeMediaPlaying);
-  $('#bgmPlaylistPop')?.classList.remove('open');
   $('#trackTitle').textContent = m.title;
   $('#trackArtist').textContent = m.artist || m.source_app || 'Spotify';
   const tag = $('#musicSourceTag');
@@ -960,7 +1113,7 @@ async function pollMediaSession() {
 }
 if (isTauri() && !dockOnly) setInterval(pollMediaSession, 2500);
 if (!dockOnly) audio.setPlaylistTrack(PLAYLIST[trackIdx].src, { autoplay: false });
-renderBgmPlaylistPop();
+syncMusicToggleButtons();
 renderTrack();
 
 // ============================================================

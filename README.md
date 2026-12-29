@@ -43,7 +43,7 @@ Built with **Rust + Tauri v2 + PixiJS / Spine 4.2**
 | Area | What You Get |
 |---|---|
 | **280 Memorial Lobbies (Spine 4.2)** | **`Hoshino (Summer)`** bundled offline, plus **279 characters** streamed with dual-CDN fallback, permanent disk cache (`%APPDATA%\BA-Lobby\l2d\`), Favorites, Eye-Follow cursor, Auto-Rotate, and **Smart Game Mode** (auto-pauses WebGL during fullscreen apps/games). |
-| **Dark Glass BGM Player + Spotify Takeover** | Frosted cover-tinted Dark Glass player with **16 offline Blue Archive OST `.ogg` tracks**, clickable `BA OST` playlist popover, 10-bar waveform visualizer, scrubbing, and automatic **Spotify / Windows SMTC** takeover & fallback. |
+| **Dark Glass BGM Player + Spotify Takeover** | Frosted cover-tinted Dark Glass player with **all 100 offline Blue Archive OST `.ogg` tracks**, a dedicated **`Select Music`** bar below the player (search, composer filters, favorites, shuffle, loop), 10-bar waveform visualizer, scrubbing, and automatic **Spotify / Windows SMTC** takeover & fallback. |
 | **Persistent Schale Dock & Folder Drawer** | Pin any `.exe` with native Windows icon extraction, organize apps into frosted sky-glass folders (compact launcher grid with collapsible **`+ Tambah`** & **`Edit`** panels), reorder items (`↑`/`↓`), and control running windows via right-click (`Fokus \| Min \| Pin \| Tutup`). |
 | **Complete Start Menu & Spotlight (`Alt + Space`)** | Indexes Start Menu shortcuts (`.lnk`/`.url`), Desktop shortcuts, `Get-StartApps` (Win32, MSIX, Store/UWP), and built-in system tools (`cmd`, `regedit`, `control`, `devmgmt`, etc.) with multi-word relevance ranking, lazy icons, refresh (`↻`), inline calculator (`1920/1.25`), and `l2d <name>` commands. |
 | **Workspace, Calendar & Utilities** | Real hardware brightness (with dim fallback), Night Light, Wi-Fi/Bluetooth/Audio quick controls, live weather, CPU/RAM/Battery telemetry, **Kalender & MomoNote** to-do list, **Schale Files** drawer (`Desktop`, `Downloads`, `Documents`), **Task Manager**, and **Snipping Tool**. |
@@ -54,7 +54,7 @@ Built with **Rust + Tauri v2 + PixiJS / Spine 4.2**
 ## Download & Installation
 
 1. Go to [**Releases**](https://github.com/Epithap/schale-desktop/releases/latest) and download both files into the same folder:
-   - **`BA-Lobby.exe`** *(standalone binary with Hoshino Summer + 16 offline OST tracks)*
+   - **`BA-Lobby.exe`** *(standalone binary with Hoshino Summer + all 100 offline Blue Archive OST tracks)*
    - **`Restore-Taskbar.bat`** *(emergency DPI-aware taskbar recovery utility)*
 2. Double-click **`BA-Lobby.exe`**.
    - **Windows SmartScreen:** Since indie builds are not code-signed, Windows may show *"Windows protected your PC"*. Click **More info → Run anyway**.
@@ -72,7 +72,7 @@ Built with **Rust + Tauri v2 + PixiJS / Spine 4.2**
 | `Ctrl + K` | Open Spotlight inside the lobby |
 | `?` | Open interactive Shortcuts & Commands cheat sheet |
 | `Click Clock` | Open **Kalender & MomoNote** *(Right-click: Show Desktop lobby)* |
-| `Click BA OST` chip | Open the **16-track offline Blue Archive OST** playlist popover |
+| `Click Select Music` / `BA OST` | Open the **100-track offline Blue Archive OST** selector (search, filter, favorites, shuffle, loop) |
 | `Click Album Cover` | Play / Pause current track |
 | `Click / Right-click L2D btn` | Browse 280 Memorial Lobbies / pick a random Favorite |
 | `Right-click Running App` | Quick menu (`Fokus \| Min \| Pin \| Tutup`) |
@@ -81,30 +81,13 @@ Built with **Rust + Tauri v2 + PixiJS / Spine 4.2**
 ---
 
 <details>
-<summary><strong>Included Offline Blue Archive OST Tracklist (16 Tracks)</strong></summary>
+<summary><strong>Included Offline Blue Archive OST Playlist (All 100 Tracks)</strong></summary>
 
 <br />
 
-| # | Title | Composer |
-|---|---|---|
-| 01 | Constant Moderato | Mitsukiyo |
-| 02 | Midsummer Cat | Mitsukiyo |
-| 03 | Connected Sky | KARUT |
-| 04 | Shooting Stars | KARUT |
-| 05 | Step by Step | KARUT |
-| 06 | MX Adventure | Mitsukiyo |
-| 07 | Irasshaimase | Mitsukiyo |
-| 08 | Daily Routine 247 | Nor |
-| 09 | Future Bossa | Mitsukiyo |
-| 10 | Lemonade Diary | Mitsukiyo |
-| 11 | Plug and Play | KARUT |
-| 12 | Water Drop | KARUT |
-| 13 | Signal of Abydos | Nor |
-| 14 | Sugar Story | Nor |
-| 15 | Mischievous Step | Mitsukiyo |
-| 16 | Unwelcome School | Mitsukiyo |
+Includes **all 100 tracks** from the [*Blue Archive OST Full* Spotify playlist](https://open.spotify.com/playlist/5RQ0SmKBsimTMegmHuRN7o) bundled locally in `public/bgm/` as `.ogg` files — including *Constant Moderato*, *Midsummer Cat*, *Connected Sky*, *Shooting Stars*, *Future Bossa*, *Lemonade Diary*, *Signal of Abydos*, *Mischievous Step*, *Unwelcome School*, *Mechanical JUNGLE (Hi-Tech Full On MIX)*, and more.
 
-> When **Spotify** (or another Windows media player) is active, the player automatically yields and displays live track metadata, album art, and playback controls. When external playback stops, it seamlessly returns to the offline Blue Archive OST.
+> Open the searchable **Select Music** modal right below the BGM card to filter by **Mitsukiyo**, **KARUT**, **Nor**, or **★ Favorites**, toggle **Shuffle / Loop**, or search any track title. When **Spotify** (or another Windows media player) plays music, the card automatically switches to live Spotify metadata, album art, and controls.
 
 </details>
 
