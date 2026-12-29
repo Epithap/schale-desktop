@@ -1,0 +1,56 @@
+/* Authentic Blue Archive Lobby Tokens — ZERO custom CSS cursor (preserves user's Windows pointer) */
+:root {
+  --u: clamp(10px, 1.05vw, 15px);
+
+  --ba-navy: #003153;
+  --ba-navy-deep: #153252;
+  --ba-navy-mid: #2265BB;
+  --ba-navy-soft: #2E4A6E;
+  --ba-sky: #89D5FD;
+  --ba-cyan: #2BB6FA;
+  --ba-gold: #FFE433;
+  --ba-track: #535E67;
+  --ba-divider: #ABB3C4;
+  --ba-muted: #556A80;
+  --ba-pink: #FF7597;
+  --ba-pink-dark: #E8527B;
+  --ba-event-stroke: #E72264;
+  --ba-event-depth: #B81A4E;
+  --ba-pip: #F03E4D;
+
+  /* Authentic Schale / Kivotos UI surfaces & CTA accents */
+  --ba-surface: #F4F7FB;
+  --ba-surface-alt: #E9F0F7;
+  --ba-card: #FFFFFF;
+  --ba-border: #D5E2EE;
+  --ba-cta-yellow: #FCE537;
+  --ba-cta-yellow-top: #FFF27A;
+  --ba-cta-yellow-shadow: #D2AE00;
+  --ba-halftone: radial-gradient(rgba(43, 182, 250, 0.22) 1.2px, transparent 1.2px);
+  --ba-grid: radial-gradient(rgba(22, 68, 120, 0.085) 1px, transparent 1px);
+  --ba-stripes: repeating-linear-gradient(-45deg, transparent 0 12px, rgba(43, 182, 250, 0.032) 12px 13px);
+
+  --ba-font: 'Noto Sans', 'Segoe UI Variable Display', system-ui, -apple-system, sans-serif;
+  --ba-font-num: 'Montserrat', 'Noto Sans', system-ui, sans-serif;
+  --ba-font-mono: 'Cascadia Mono', 'Consolas', monospace;
+}
+
+.ba-pip {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ba-pip);
+  color: #FFFFFF;
+  font-family: var(--ba-font-num);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 2px 5px rgba(240, 62, 77, 0.44);
+  pointer-events: none;
+}

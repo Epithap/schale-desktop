@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Default capability for BA-Lobby","local":true,"windows":["main","dock"],"permissions":["core:default","dialog:default","global-shortcut:default"]}}

@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCHALE — Hoshino (Summer) Lobby</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/ba-tokens.css" />
+  <link rel="stylesheet" href="./styles/lobby.css" />
+</head>
+<body>
+  <div class="app-viewport">
+    <!-- FULL-BLEED HOSHINO (SUMMER) LIVE2D STAGE -->
+    <main class="lobby-stage">
+      <div class="l2d-stage" id="l2dStage" aria-label="Hoshino Summer Live2D"></div>
+      <canvas class="particle-canvas" id="particleCanvas"></canvas>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="l2d-loading" id="l2dLoading">
+      <img src="/shitim/Tran_Shitim_Icon.png" alt="" />
+      <span id="l2dLoadingText">Loading Hoshino (Summer)...</span>
+    </div>
+
+    <!-- Real BA Floating Clean-View Toggle (min.png / max.png) -->
+    <button type="button" class="l2d-eye-btn" id="hideUiBtn" title="Hide / Show UI">
+      <img src="/ui/min.png" id="eyeFloatIcon" alt="Toggle UI" />
+    </button>
+
+    <!-- Chromeless BA Speech Bubble with Speaker Pill -->
+    <div class="speech-bubble" id="speechBubble">
+      <span class="speech-speaker" id="speechSpeaker">Hoshino</span>
+      <span class="speech-text" id="speechText"></span>
+    </div>
+
+    <!-- Snip Flash Overlay -->
+    <div class="snip-flash" id="snipFlash" aria-hidden="true"></div>
+
+    <!-- Non-blocking Night Light & Brightness Screen Overlays -->
+    <div id="warmTint" class="screen-fx-warm" aria-hidden="true"></div>
+    <div id="brightnessDim" class="screen-fx-dim" aria-hidden="true"></div>
+
+    <!-- AUTHENTIC BLUE ARCHIVE HUD -->
+    <div class="hud-layer">
+      <!-- 1. TOP-LEFT: Editable Username + Switchable Badge Mode -->
+      <button type="button" class="level-card interactive" id="profileBtn" title="Edit Username &amp; Badge Mode">
+        <span class="lv-col">
+          <span class="lv-label" id="badgeLabel">Lv.</span>
+          <span class="lv-num" id="badgeValue">90</span>
+        </span>
+        <span class="lv-info">
+          <span class="sensei-name" id="profileNameText">Sensei</span>
+          <span class="exp-track"><span class="exp-fill" id="badgeBar"></span></span>
+          <span class="exp-max" id="badgeSub">MAX</span>
+        </span>
+      </button>
+
+      <!-- Quick Exit Back to Normal Windows 11 -->
+      <button type="button" class="exit-win-btn interactive" id="exitWinBtn" title="Kembali ke Desktop Windows 11 Normal (Ctrl+Alt+B)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="8" height="8" rx="1.4" fill="#2265BB"/>
+          <rect x="13" y="3" width="8" height="8" rx="1.4" fill="#2265BB"/>
+          <rect x="3" y="13" width="8" height="8" rx="1.4" fill="#2BB6FA"/>
+          <rect x="13" y="13" width="8" height="8" rx="1.4" fill="#2BB6FA"/>
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <!-- Shortcuts & Commands Cheat Sheet -->
+      <button type="button" class="shortcuts-btn interactive" id="shortcutsBtn" title="Daftar Shortcut &amp; Command (Tekan ?)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/>
+          <line x1="6.5" y1="9.5" x2="8.5" y2="9.5"/>
+          <line x1="11" y1="9.5" x2="13" y2="9.5"/>
+          <line x1="15.5" y1="9.5" x2="17.5" y2="9.5"/>
+          <line x1="7.5" y1="14.5" x2="16.5" y2="14.5"/>
+        </svg>
+        <span>Shortcuts</span>
+      </button>
+
+      <!-- 2. TOP-RIGHT: 3 Separated White Skewed Resource Cards + Menu Button -->
+      <div class="toolbox-row interactive">
+        <button type="button" class="tb-card" data-popover="telemetry" title="CPU Usage">
+          <img src="/ui/ap.png" alt="CPU" />
+          <span id="valCpu">24/100</span>
+        </button>
+
+        <button type="button" class="tb-card" data-popover="telemetry" title="Memory Usage">
+          <img src="/ui/gold.png" alt="RAM" />
+          <span id="valRam">8.4 / 16G</span>
+        </button>
+
+        <button type="button" class="tb-card" data-popover="telemetry" title="Battery Level">
+          <img src="/ui/pyroxene.png" alt="BAT" />
+          <span id="valBat">100%</span>
+        </button>
+
+        <button type="button" class="tb-card settings-card" id="settingsBtn" title="Options">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/>
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/>
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/>
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Memorial Lobby Switcher Button (below Eye button, hides with Clean Mode) -->
+      <button type="button" class="l2d-switch-btn interactive" id="quickL2DBtn" title="Ganti Memorial Lobby (Klik kanan: Acak L2D)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9.5" cy="8.5" r="3.5"/>
+          <path d="M3.5 19a6 6 0 0 1 12 0"/>
+          <path d="M16.5 7.5h4m0 0-2-2m2 2-2 2"/>
+          <path d="M20.5 14.5h-4m0 0 2-2m-2 2 2 2"/>
+        </svg>
+      </button>
+
+      <!-- Telemetry Popover -->
+      <aside class="telemetry-popover interactive" id="telemetryPopover">
+        <div class="tp-title">
+          <span id="tpTitleText">SCHALE SYSTEM</span>
+          <button type="button" id="closeTelemetry" style="color:var(--ba-muted);font-size:16px;">&times;</button>
+        </div>
+        <div class="tp-row">
+          <div class="tp-head"><span>CPU (AP)</span><span id="tpCpuText">24%</span></div>
+          <div class="tp-bar"><div class="tp-bar-fill" id="tpCpuBar" style="width:24%;background:#4CD964;"></div></div>
+        </div>
+        <div class="tp-row">
+          <div class="tp-head"><span>RAM (Credits)</span><span id="tpRamText">8.4 / 16 GB</span></div>
+          <div class="tp-bar"><div class="tp-bar-fill" id="tpRamBar" style="width:52%;background:#F5C527;"></div></div>
+        </div>
+        <div class="tp-row">
+          <div class="tp-head"><span>Battery</span><span id="tpBatText">100% AC</span></div>
+          <div class="tp-bar"><div class="tp-bar-fill" id="tpBatBar" style="width:100%;background:#2BB6FA;"></div></div>
+        </div>
+      </aside>
+
+      <!-- 3. LEFT 2×2 BORDERLESS BLUE ARCHIVE SILHOUETTE ICONS -->
+      <nav class="contact-grid interactive" aria-label="Windows utilities">
+        <button type="button" class="contact-item" id="audioBtn" title="Audio &amp; Volume Mixer">
+          <span class="contact-glyph">
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+              <g transform="rotate(-6 21 21)">
+                <path d="M8.5 16.5h6l8.2-6.8a1.2 1.2 0 0 1 2 .9v20.8a1.2 1.2 0 0 1-2 .9l-8.2-6.8h-6a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z" fill="#183F69" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M11 16.5h3.5v9H11z" fill="#2BB6FA" opacity="0.88"/>
+                <path d="M28.6 14.5a8.6 8.6 0 0 1 0 13" stroke="#2BB6FA" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M33.2 10.6a14 14 0 0 1 0 20.8" stroke="#FFE433" stroke-width="2.8" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </span>
+          <span class="contact-label">Audio</span>
+        </button>
+
+        <button type="button" class="contact-item" id="snipBtn" title="Buka SnippingTool.exe (Klik kanan: simpan PNG lobby)">
+          <span class="contact-glyph">
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+              <g transform="rotate(-5 21 21)">
+                <path d="M8 14.5V10a2.5 2.5 0 0 1 2.5-2.5H15M27 7.5h4.5A2.5 2.5 0 0 1 34 10v4.5M34 27.5V32a2.5 2.5 0 0 1-2.5 2.5H27M15 34.5h-4.5A2.5 2.5 0 0 1 8 32v-4.5" stroke="#183F69" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 14.5V10a2.5 2.5 0 0 1 2.5-2.5H15M27 7.5h4.5A2.5 2.5 0 0 1 34 10v4.5M34 27.5V32a2.5 2.5 0 0 1-2.5 2.5H27M15 34.5h-4.5A2.5 2.5 0 0 1 8 32v-4.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="21" cy="21" r="7.2" fill="#FF688D" stroke="#FFFFFF" stroke-width="2.2"/>
+                <circle cx="21" cy="21" r="3" fill="#FFFFFF"/>
+                <circle cx="30" cy="11.5" r="2.2" fill="#FFE433"/>
+              </g>
+            </svg>
+          </span>
+          <span class="contact-label">Snip</span>
+        </button>
+
+        <button type="button" class="contact-item" id="taskMgrBtn" title="Windows Task Manager">
+          <span class="contact-glyph">
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+              <g transform="rotate(-5 21 21)">
+                <rect x="6" y="8.5" width="30" height="25" rx="4.5" fill="#183F69" stroke="#FFFFFF" stroke-width="2.2"/>
+                <rect x="14.5" y="5.5" width="13" height="5" rx="2" fill="#FFE433" stroke="#183F69" stroke-width="1.6"/>
+                <polyline points="9,22.5 14.5,22.5 18,14.5 22.8,29.5 26.5,19.5 29,22.5 33,22.5" stroke="#36BFFA" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </span>
+          <span class="contact-label">Task Mgr</span>
+        </button>
+
+        <button type="button" class="contact-item" id="winModeBtn" title="Start Menu &amp; Search (Klik kanan / Ctrl+Alt+B: Mode Windows)">
+          <span class="contact-glyph">
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+              <g transform="rotate(-6 21 21)">
+                <rect x="7.5" y="7.5" width="12.2" height="12.2" rx="2.4" fill="#1B4D84" stroke="#FFFFFF" stroke-width="1.8"/>
+                <rect x="22.3" y="7.5" width="12.2" height="12.2" rx="2.4" fill="#2B84DB" stroke="#FFFFFF" stroke-width="1.8"/>
+                <rect x="7.5" y="22.3" width="12.2" height="12.2" rx="2.4" fill="#36BFFA" stroke="#FFFFFF" stroke-width="1.8"/>
+                <rect x="22.3" y="22.3" width="12.2" height="12.2" rx="2.4" fill="#FFE433" stroke="#FFFFFF" stroke-width="1.8"/>
+              </g>
+            </svg>
+          </span>
+          <span class="contact-label">Windows</span>
+        </button>
+      </nav>
+
+      <!-- 4. BOTTOM-LEFT: DARK GLASS / SPOTIFY-TINTED BA BGM♪ PLAYER -->
+      <section class="music-banner interactive" id="musicBanner" aria-label="Spotify Now Playing">
+        <span class="music-tag">
+          BGM♪
+          <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        </span>
+
+        <div class="music-glass">
+          <div class="music-backdrop" id="trackBackdrop" aria-hidden="true"></div>
+
+          <div class="music-cover" id="trackCover" role="button" tabindex="0" title="Play / Pause" aria-label="Play or pause">
+            <div class="music-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="music-body">
+            <div class="music-top-row">
+              <div class="music-meta">
+                <div class="music-name" id="trackTitle">Constant Moderato</div>
+                <div class="music-artist-row">
+                  <span class="music-artist" id="trackArtist">Mitsukiyo</span>
+                  <span class="music-source-chip" id="musicSourceTag" role="button" tabindex="0" title="Pilih lagu Blue Archive OST (16 lagu offline)">BA OST</span>
+                </div>
+              </div>
+              <div class="music-actions">
+                <button type="button" class="music-btn" id="prevTrack" aria-label="Previous">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="3" height="14"/><polygon points="20,5 8,12 20,19"/></svg>
+                </button>
+                <button type="button" class="music-btn play" id="playTrack" aria-label="Play or pause">
+                  <svg id="playIcon" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                </button>
+                <button type="button" class="music-btn" id="nextTrack" aria-label="Next">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="4,5 16,12 4,19"/><rect x="17" y="5" width="3" height="14"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="music-progress-row">
+              <span class="music-time" id="trackCurTime">00:00</span>
+              <div class="music-bar" id="trackScrub" title="Geser / klik posisi lagu">
+                <div class="music-bar-track"><div class="music-bar-fill" id="trackProgress"><span class="music-scrub-dot" aria-hidden="true"></span></div></div>
+              </div>
+              <span class="music-time" id="trackDurTime">02:17</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bgm-playlist-pop" id="bgmPlaylistPop" role="listbox" aria-label="Blue Archive OST Playlist"></div>
+      </section>
+
+      <!-- 5. BOTTOM DYNAMIC DOUBLE-LAYER DOCK (Apps + Smart Folders + Add Button) -->
+      <nav class="footer-dock interactive" aria-label="App launchers and folders">
+        <div class="footer-dock-bg"></div>
+        <div class="dock-row" id="dockRow"></div>
+        <div class="dock-running" id="dockRunning" aria-label="Running applications"></div>
+        <div class="dock-right">
+          <button type="button" class="dock-weather" id="dockWeatherBtn" title="Cuaca (Demo — klik untuk ganti kondisi)">
+            <span class="dock-weather-icon" id="dockWeatherIcon" aria-hidden="true"></span>
+            <span class="dock-weather-info">
+              <span class="dock-weather-temp" id="dockWeatherTemp">25°C</span>
+              <span class="dock-weather-desc" id="dockWeatherDesc">Cerah</span>
+            </span>
+          </button>
+          <button type="button" class="dock-net-btn" id="dockNetBtn" title="Status Internet (Klik: ganti LAN / Wi-Fi)" aria-label="Status Internet">
+            <span id="dockNetIcon"></span>
+          </button>
+          <div class="dock-clock-col">
+            <img src="/ui/deco.png" alt="" />
+            <span class="dock-time" id="dockClock">08:12</span>
+            <span class="dock-date" id="dockDate">29/12/2026</span>
+          </div>
+          <span class="dock-sep"></span>
+        </div>
+      </nav>
+
+      <!-- 6. BOTTOM-RIGHT: PURE task.png -->
+      <button type="button" class="task-btn interactive" id="workspaceBtn" data-label="Workspace" aria-label="Workspace"></button>
+    </div>
+
+    <!-- Real Shittim Chest Curtain -->
+    <div class="shittim-curtain" id="shittimCurtain" aria-hidden="true">
+      <img src="/shitim/Tran_Shitim_Icon.png" alt="" />
+    </div>
+
+    <!-- Normal Windows 11 Preview Overlay -->
+    <section class="windows-desktop" id="windowsDesktop">
+      <div class="win-mode-banner">
+        <h2>Mode Windows 11 Normal</h2>
+        <p>Tekan <strong>Ctrl + Alt + B</strong> untuk kembali ke lobby Hoshino (Summer). Di versi <code>.exe</code> nanti tidak ada file sistem Windows yang diubah.</p>
+        <button type="button" class="ba-btn ba-btn-cyan" id="returnLobbyBtn">Kembali ke Lobby</button>
+      </div>
+    </section>
+
+    <!-- MODALS -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <!-- Folder Drawer (Clean compact grid; Edit/+ panels collapse into header buttons) -->
+      <div class="ba-modal" id="modal-folder" role="dialog" aria-modal="true" style="width:440px;display:none;">
+        <div class="ba-modal-head">
+          <div class="folder-head-title">
+            <div class="ba-modal-title" id="folderModalTitle">Folder</div>
+            <span class="folder-count-badge" id="folderCountBadge">0 APPS</span>
+          </div>
+          <div class="folder-head-actions">
+            <button type="button" class="folder-head-btn" id="folderToggleAddBtn" title="Tambah .exe ke folder">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Tambah</span>
+            </button>
+            <button type="button" class="folder-head-btn" id="folderToggleEditBtn" title="Edit / Ganti nama / Hapus folder">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              <span>Edit</span>
+            </button>
+            <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+          </div>
+        </div>
+        <div class="ba-modal-body">
+          <div class="folder-grid" id="folderAppsGrid"></div>
+
+          <div class="folder-drawer-panel" id="folderEditPanel" style="display:none;">
+            <form class="folder-edit-bar" id="folderRenameForm">
+              <input type="text" class="ba-input" id="folderRenameInput" maxlength="16" placeholder="Nama folder" />
+              <button type="submit" class="ba-btn ba-btn-cyan" style="height:34px;padding:0 13px;font-size:11px;flex-shrink:0;">Simpan</button>
+            </form>
+            <div class="folder-edit-footer">
+              <span class="folder-edit-hint">Klik ikon &times; di kartu app untuk menghapus app dari folder.</span>
+              <button type="button" class="ba-btn ba-btn-danger" id="deleteFolderBtn" style="height:30px;padding:0 11px;font-size:10.5px;flex-shrink:0;">Hapus Folder</button>
+            </div>
+          </div>
+
+          <div class="folder-drawer-panel" id="folderAddPanel" style="display:none;">
+            <form class="inline-add-box" id="folderAddForm">
+              <div style="font-size:10.5px;font-weight:900;color:var(--ba-navy);letter-spacing:0.05em;">+ TAMBAH .EXE KE FOLDER INI</div>
+              <div class="inline-form-row">
+                <input type="text" class="ba-input" id="fAppName" placeholder="Nama app (mis: Spotify)" required />
+                <div class="browse-row">
+                  <input type="text" class="ba-input" id="fAppPath" placeholder="C:\Path\To\App.exe" required />
+                  <button type="button" class="ba-btn ba-btn-ghost browse-btn" id="fBrowseExeBtn" title="Pilih file .exe dari Windows">Browse</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div class="chip-picker" id="fColorPicker"></div>
+                <div class="chip-picker" id="fIconPicker"></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:2px;">
+                <button type="submit" class="ba-btn ba-btn-cyan" style="height:31px;padding:0 14px;">+ Tambah App</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add App / Folder to Dock + Manage Dock -->
+      <div class="ba-modal" id="modal-add-dock" role="dialog" aria-modal="true" style="display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Atur Dock &amp; Folder</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="modal-tabs">
+            <button type="button" class="modal-tab active" data-dtab="app">+ Tambah App (.exe)</button>
+            <button type="button" class="modal-tab" data-dtab="folder">+ Buat Folder</button>
+            <button type="button" class="modal-tab" data-dtab="manage">Kelola Dock</button>
+          </div>
+
+          <!-- Tab: Add Standalone App -->
+          <form class="inline-add-box" id="dockAddAppForm">
+            <div class="dock-preview-bar" id="dockAppPreview">
+              <span class="app-tile blue" id="dPreviewTile" style="margin-top:0;width:42px;height:42px;"></span>
+              <div class="dock-preview-meta">
+                <span class="dock-preview-kicker">LIVE PREVIEW</span>
+                <span class="dock-preview-name" id="dPreviewName">Nama Aplikasi</span>
+                <span class="dock-preview-path" id="dPreviewPath">C:\Path\To\App.exe</span>
+              </div>
+            </div>
+            <div class="inline-form-row">
+              <input type="text" class="ba-input" id="dAppName" placeholder="Nama app (mis: Spotify)" required />
+              <div class="browse-row">
+                <input type="text" class="ba-input" id="dAppPath" placeholder="C:\Path\To\App.exe" required />
+                <button type="button" class="ba-btn ba-btn-ghost browse-btn" id="dBrowseExeBtn" title="Pilih file .exe dari Windows">Browse</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div class="chip-picker" id="dColorPicker"></div>
+              <div class="chip-picker" id="dIconPicker"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="ba-btn ba-btn-cyan">Tambahkan ke Dock</button>
+            </div>
+          </form>
+
+          <!-- Tab: Create Folder -->
+          <form class="inline-add-box" id="dockAddFolderForm" style="display:none;">
+            <div class="dock-preview-bar" id="dockFolderPreview">
+              <span class="folder-tile dock-preview-folder-tile" aria-hidden="true">
+                <span class="folder-mini" style="background:linear-gradient(155deg,#2FA1F7,#0E63B8);"></span>
+                <span class="folder-mini" style="background:linear-gradient(155deg,#35C5FF,#0E84E3);"></span>
+                <span class="folder-mini" style="background:#E6EFF8;"></span>
+                <span class="folder-mini" style="background:#E6EFF8;"></span>
+              </span>
+              <div class="dock-preview-meta">
+                <span class="dock-preview-kicker">FOLDER BARU</span>
+                <span class="dock-preview-name" id="dFolderPreviewName">Nama Folder</span>
+                <span class="dock-preview-path">Kosong &bull; siap diisi .exe</span>
+              </div>
+            </div>
+            <label style="font-size:11px;font-weight:800;color:var(--ba-muted);">NAMA FOLDER BARU</label>
+            <input type="text" class="ba-input" id="dFolderName" placeholder="Misal: Editing, Kuliah, Tools..." maxlength="16" required />
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="ba-btn ba-btn-cyan">Buat Folder</button>
+            </div>
+          </form>
+
+          <!-- Tab: Manage Dock -->
+          <div id="dockManagePane" style="display:none;">
+            <div class="list-stack" id="dockManageList"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+              <button type="button" class="ba-btn ba-btn-ghost" id="resetDockBtn">Reset Default Dock</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile & Badge Mode Settings -->
+      <div class="ba-modal" id="modal-profile" role="dialog" aria-modal="true" style="display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Profile &amp; Badge</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <label style="display:block;font-size:11px;font-weight:800;color:var(--ba-muted);margin-bottom:5px;letter-spacing:0.05em;">USERNAME</label>
+          <input type="text" class="ba-input" id="profileNameInput" maxlength="20" placeholder="Sensei" style="width:100%;margin-bottom:14px;" />
+
+          <label style="display:block;font-size:11px;font-weight:800;color:var(--ba-muted);margin-bottom:4px;letter-spacing:0.05em;">MODE BADGE KIRI ATAS</label>
+          <div class="badge-mode-grid" id="badgeModeGrid">
+            <button type="button" class="mode-pill active" data-mode="level"><span>Lv.90</span>Level</button>
+            <button type="button" class="mode-pill" data-mode="calendar"><span>DEC 29</span>Kalender</button>
+            <button type="button" class="mode-pill" data-mode="temp"><span>46°</span>CPU Temp</button>
+            <button type="button" class="mode-pill" data-mode="weather"><span>25°</span>Cuaca</button>
+          </div>
+
+          <div id="customLevelRow" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="setting-title">Custom Level</div>
+              <div class="setting-desc">Ubah angka level sesuka hati (1–999)</div>
+            </div>
+            <input type="number" class="ba-input" id="profileLevelInput" min="1" max="999" value="90" style="width:92px;flex:none;text-align:center;font-family:var(--ba-font-num);font-weight:800;" />
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+            <button type="button" class="ba-btn ba-btn-cyan" data-close-modal>SIMPAN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio & Volume Mixer -->
+      <div class="ba-modal" id="modal-audio" role="dialog" aria-modal="true" style="display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Audio &amp; Mixer</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="setting-row" style="padding-top:2px;">
+            <div><div class="setting-title">Mute Semua Audio</div><div class="setting-desc">Mute cepat BGM, SFX, dan suara Hoshino</div></div>
+            <button type="button" class="ba-switch" id="muteAllSwitch"></button>
+          </div>
+
+          <div style="margin-top:8px;">
+            <div class="mixer-row">
+              <span class="mixer-label">Master</span>
+              <input type="range" class="ba-slider" id="volMaster" min="0" max="100" value="80" />
+              <span class="mixer-val" id="volMasterTxt">80%</span>
+            </div>
+            <div class="mixer-row">
+              <span class="mixer-label">Lobby BGM</span>
+              <input type="range" class="ba-slider" id="volBgm" min="0" max="100" value="60" />
+              <span class="mixer-val" id="volBgmTxt">60%</span>
+            </div>
+            <div class="mixer-row">
+              <span class="mixer-label">UI SFX</span>
+              <input type="range" class="ba-slider" id="volSfx" min="0" max="100" value="75" />
+              <span class="mixer-val" id="volSfxTxt">75%</span>
+            </div>
+            <div class="mixer-row">
+              <span class="mixer-label">Voice L2D</span>
+              <input type="range" class="ba-slider" id="volVoice" min="0" max="100" value="55" />
+              <span class="mixer-val" id="volVoiceTxt">55%</span>
+            </div>
+          </div>
+
+          <div id="audioNativeActions" style="display:none;margin-top:12px;">
+            <div style="font-size:11px;font-weight:800;color:var(--ba-muted);letter-spacing:0.05em;margin-bottom:7px;">WINDOWS AUDIO</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="ba-btn ba-btn-ghost" id="openWinSoundBtn" style="height:34px;padding:0 14px;">Sound Settings</button>
+              <button type="button" class="ba-btn ba-btn-ghost" id="openWinMixerBtn" style="height:34px;padding:0 14px;">App Volume Mixer</button>
+            </div>
+          </div>
+
+          <div id="audioDemoDevices" style="margin-top:12px;">
+            <div style="font-size:11px;font-weight:800;color:var(--ba-muted);letter-spacing:0.05em;">OUTPUT DEVICE (WINDOWS .EXE)</div>
+            <div class="device-list" id="audioDeviceList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task Manager Modal -->
+      <div class="ba-modal" id="modal-taskmgr" role="dialog" aria-modal="true" style="width:580px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Task Manager</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="tm-stats">
+            <div class="tm-stat-box">
+              <div class="tm-stat-lbl">CPU</div>
+              <div class="tm-stat-num" id="tmCpuNum">24%</div>
+              <div class="tp-bar"><div class="tp-bar-fill" id="tmCpuBar" style="width:24%;background:#4CD964;"></div></div>
+            </div>
+            <div class="tm-stat-box">
+              <div class="tm-stat-lbl">MEMORY (16 GB)</div>
+              <div class="tm-stat-num" id="tmRamNum">8.4G</div>
+              <div class="tp-bar"><div class="tp-bar-fill" id="tmRamBar" style="width:52%;background:#F5C527;"></div></div>
+            </div>
+            <div class="tm-stat-box">
+              <div class="tm-stat-lbl">GPU</div>
+              <div class="tm-stat-num" id="tmGpuNum">12%</div>
+              <div class="tp-bar"><div class="tp-bar-fill" id="tmGpuBar" style="width:12%;background:#2BB6FA;"></div></div>
+            </div>
+          </div>
+
+          <table class="proc-table">
+            <thead>
+              <tr><th>PROCESS</th><th>DESCRIPTION</th><th class="num">CPU</th><th class="num">RAM</th><th class="num">ACTION</th></tr>
+            </thead>
+            <tbody id="procTableBody"></tbody>
+          </table>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+            <span id="tmFooterNote" style="font-size:10.5px;color:var(--ba-muted);">Preview demo — angka live dari <code>sysinfo</code> di versi .exe</span>
+            <button type="button" class="ba-btn ba-btn-cyan" id="openNativeTaskMgr">Open taskmgr.exe</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace: Windows Quick Controls & Background Tray -->
+      <div class="ba-modal" id="modal-workspace" role="dialog" aria-modal="true" style="width:520px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Workspace &bull; Quick Controls</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="qs-section-label">
+            <span>QUICK SETTINGS</span>
+            <div class="qs-pager" aria-label="Quick settings page">
+              <button type="button" class="qs-page-btn active" id="qsPage1">1</button>
+              <button type="button" class="qs-page-btn" id="qsPage2">2</button>
+            </div>
+          </div>
+          <div class="qs-grid" id="qsTileGrid"></div>
+
+          <div class="qs-brightness-row">
+            <span class="qs-brightness-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4"/>
+                <line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/>
+                <line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/>
+                <line x1="5.3" y1="5.3" x2="7.1" y2="7.1"/><line x1="16.9" y1="16.9" x2="18.7" y2="18.7"/>
+                <line x1="18.7" y1="5.3" x2="16.9" y2="7.1"/><line x1="7.1" y1="16.9" x2="5.3" y2="18.7"/>
+              </svg>
+            </span>
+            <input type="range" class="ba-slider" id="qsBrightness" min="30" max="100" value="100" aria-label="Screen Brightness" />
+            <span class="mixer-val" id="qsBrightnessVal">100%</span>
+          </div>
+
+          <div class="qs-section-label" style="margin-top:15px;">
+            <span>BACKGROUND APPS</span>
+            <span id="trayCountText" style="font-size:10px;color:var(--ba-muted);font-weight:700;">5 aktif</span>
+          </div>
+          <div class="tray-strip" id="trayStrip"></div>
+
+          <div class="qs-footer">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="ba-btn ba-btn-ghost" id="qsFilesBtn" style="height:32px;padding:0 12px;">Schale Files</button>
+              <button type="button" class="ba-btn ba-btn-ghost" id="qsNotifBtn" style="height:32px;padding:0 12px;">Notif (Win+N)</button>
+              <button type="button" class="ba-btn ba-btn-ghost" id="qsWinABtn" style="height:32px;padding:0 12px;">Win + A</button>
+              <button type="button" class="ba-btn ba-btn-ghost" id="qsSettingsBtn" style="height:32px;padding:0 12px;">Windows Settings</button>
+              <button type="button" class="ba-btn ba-btn-danger" id="qsBackWinBtn" style="height:32px;padding:0 12px;">Back to Win</button>
+            </div>
+            <button type="button" class="ba-btn ba-btn-cyan" data-close-modal style="height:32px;padding:0 14px;">TUTUP</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Windows Start Menu & Search -->
+      <div class="ba-modal" id="modal-start" role="dialog" aria-modal="true" style="width:520px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Windows Start &amp; Search</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="start-search-wrap start-search-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+            <input type="text" class="ba-input" id="startSearchInput" placeholder="Cari aplikasi, file, atau pengaturan..." autocomplete="off" />
+            <button type="button" class="search-clear-btn" id="startSearchClear" aria-label="Hapus pencarian" title="Hapus pencarian">&times;</button>
+          </div>
+
+          <div id="startPinnedSection">
+            <div class="qs-section-label">
+              <span>PINNED APPS</span>
+            </div>
+            <div class="start-pinned-grid" id="startPinnedGrid"></div>
+          </div>
+
+          <div class="qs-section-label">
+            <span>ALL APPS &amp; RECENT</span>
+            <span class="start-count-wrap">
+              <span id="startRecentCount" style="font-size:10px;color:var(--ba-muted);font-weight:700;">9</span>
+              <button type="button" class="start-refresh-btn" id="startRefreshBtn" title="Refresh daftar aplikasi Windows" aria-label="Refresh daftar aplikasi">&#x21bb;</button>
+            </span>
+          </div>
+          <div class="start-recent-list" id="startRecentList"></div>
+
+          <div class="start-footer">
+            <div class="start-user">
+              <span class="start-user-avatar" id="startUserAvatar">S</span>
+              <span id="startUserName">Sensei</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="ba-btn ba-btn-ghost" id="startFilesBtn" style="height:32px;padding:0 11px;">Files</button>
+              <button type="button" class="ba-btn ba-btn-ghost" id="startSwitchWinBtn" style="height:32px;padding:0 11px;">Desktop Windows (Ctrl+Alt+B)</button>
+              <button type="button" class="ba-btn ba-btn-cyan" id="startPowerBtn" style="height:32px;padding:0 10px;" title="Power options" aria-label="Power options">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M12 2.5v9"/>
+                  <path d="M6.4 6.4a8 8 0 1 0 11.2 0"/>
+                </svg>
+              </button>
+            </div>
+            <div class="power-popover" id="powerActions" role="menu">
+              <button type="button" class="power-opt" data-power="Sleep">Sleep</button>
+              <button type="button" class="power-opt" data-power="Restart">Restart</button>
+              <button type="button" class="power-opt danger" data-power="Shut down">Shut down</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options & Memorial Lobby (L2D) Switcher -->
+      <div class="ba-modal" id="modal-settings" role="dialog" aria-modal="true" style="width:600px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Options</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body" id="settingsModalBody">
+          <div class="modal-tabs" id="settingsTabs">
+            <button type="button" class="modal-tab active" data-stab="general">Umum</button>
+            <button type="button" class="modal-tab" data-stab="l2d">Memorial Lobby (<span id="l2dCountBadge">280</span>)</button>
+          </div>
+
+          <div id="settingsGeneralPane">
+            <div class="l2d-active-card" id="activeL2DCard">
+              <div class="l2d-active-thumb-wrap">
+                <img id="activeL2DThumb" src="" alt="" />
+              </div>
+              <div class="l2d-active-meta">
+                <div class="l2d-active-kicker">MEMORIAL LOBBY AKTIF</div>
+                <div class="l2d-active-name" id="activeL2DName">Hoshino (Summer)</div>
+                <div class="l2d-active-tags" id="activeL2DMeta">Abydos &bull; Swimsuit &bull; Offline</div>
+              </div>
+              <button type="button" class="ba-btn ba-btn-cyan l2d-change-btn" id="openL2DTabBtn">Ganti L2D</button>
+            </div>
+
+            <section class="settings-group">
+              <div class="settings-group-title">AUDIO &amp; EFEK</div>
+              <div class="settings-sheet">
+                <div class="setting-row">
+                  <div><div class="setting-title">UI Sound Effects</div><div class="setting-desc">SFX klik menu Blue Archive</div></div>
+                  <button type="button" class="ba-switch on" id="setSfx"></button>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">Lobby BGM</div><div class="setting-desc">Blue Archive OST offline (16 lagu, otomatis jeda saat Spotify aktif)</div></div>
+                  <button type="button" class="ba-switch" id="setBgm"></button>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">Character Voice Lines</div><div class="setting-desc">Suara JP saat klik karakter di lobby</div></div>
+                  <button type="button" class="ba-switch on" id="setVoice"></button>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">Click Ripple FX</div><div class="setting-desc">Riak biru saat klik (cursor Windows asli tetap)</div></div>
+                  <button type="button" class="ba-switch on" id="setFx"></button>
+                </div>
+                <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:7px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <div>
+                      <div class="setting-title">Custom Lobby BGM (MP3/OGG)</div>
+                      <div class="setting-desc">Auto-duck otomatis saat Spotify / YouTube diputar</div>
+                    </div>
+                    <button type="button" class="ba-btn ba-btn-ghost" id="addCustomBgmBtn" style="height:30px;padding:0 11px;font-size:11px;flex-shrink:0;">+ Pilih Audio</button>
+                  </div>
+                  <div class="custom-bgm-list" id="customBgmList"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-group">
+              <div class="settings-group-title">LOBBY &amp; PERFORMA</div>
+              <div class="settings-sheet">
+                <div class="setting-row">
+                  <div><div class="setting-title">Eye-Follow Kursor</div><div class="setting-desc">Tatapan karakter mengikuti arah kursor di desktop</div></div>
+                  <button type="button" class="ba-switch on" id="setGaze"></button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-title">Auto-Cache L2D Offline</div>
+                    <div class="setting-desc" id="l2dCacheSummary">Simpan otomatis karakter ke disk agar loading instan</div>
+                  </div>
+                  <button type="button" class="ba-switch on" id="setAutoCache"></button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-title">Auto-Rotate L2D Favorit</div>
+                    <div class="setting-desc">Ganti karakter otomatis dari daftar Favorit secara berkala</div>
+                  </div>
+                  <select class="ba-select" id="setAutoRotate" aria-label="Auto rotate interval">
+                    <option value="0">Mati</option>
+                    <option value="15">15 Menit</option>
+                    <option value="30">30 Menit</option>
+                    <option value="60">60 Menit</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-title">Smart Game Mode</div>
+                    <div class="setting-desc">Pause animasi WebGL otomatis saat game / fullscreen aktif</div>
+                  </div>
+                  <button type="button" class="ba-switch on" id="setGameMode"></button>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-group">
+              <div class="settings-group-title">SISTEM WINDOWS &amp; BACKUP</div>
+              <div class="settings-sheet">
+                <div class="setting-row">
+                  <div><div class="setting-title">Auto-Hide Dock di Aplikasi</div><div class="setting-desc">Sembunyikan dock saat di dalam app (arahkan kursor ke tepi bawah untuk memunculkan)</div></div>
+                  <button type="button" class="ba-switch" id="setAutoHideDock"></button>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">Jalankan Saat Startup Windows</div><div class="setting-desc">Otomatis buka BA-Lobby saat login Windows</div></div>
+                  <button type="button" class="ba-switch" id="setStartup"></button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-title">Backup Konfigurasi</div>
+                    <div class="setting-desc">Export atau import dock, folder, favorit L2D &amp; catatan</div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-shrink:0;">
+                    <button type="button" class="ba-btn ba-btn-ghost" id="exportConfigBtn" style="height:30px;padding:0 11px;font-size:11px;">Export</button>
+                    <button type="button" class="ba-btn ba-btn-cyan" id="importConfigBtn" style="height:30px;padding:0 11px;font-size:11px;">Import</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div id="settingsL2DPane" style="display:none;">
+            <div class="l2d-search-row">
+              <div class="start-search-wrap l2d-search-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                </svg>
+                <input type="text" class="ba-input" id="l2dSearchInput" placeholder="Cari karakter (Hina, Mika, Shiroko, Swimsuit, Dress...)" autocomplete="off" />
+              </div>
+              <button type="button" class="ba-btn ba-btn-cyan l2d-random-btn" id="l2dRandomBtn" title="Pilih Memorial Lobby acak (utamakan Favorit)">Acak</button>
+              <span class="l2d-count-pill" id="l2dFilterCount">280</span>
+            </div>
+
+            <div class="l2d-filter-bar" id="l2dFilterBar"></div>
+            <div class="l2d-grid" id="l2dGrid"></div>
+            <div class="l2d-footnote">Hoshino (Summer) tersedia offline. Karakter lain di-stream otomatis (Spine 4.2 + dual-CDN fallback).</div>
+          </div>
+        </div>
+      </div>
+      <!-- Global Spotlight Quick Launcher (Alt + Space / Ctrl + K) -->
+      <div class="ba-modal" id="modal-spotlight" role="dialog" aria-modal="true" style="width:580px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Schale Quick Search</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body" style="padding:14px 16px;">
+          <div class="start-search-wrap spot-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+            <input type="text" class="ba-input" id="spotlightInput" placeholder="Cari app, file, hitung (1920/1.25), atau ketik 'l2d mika'..." autocomplete="off" />
+          </div>
+          <div class="spot-results" id="spotlightResults"></div>
+          <div class="spot-hints">
+            <span><kbd class="spot-kbd">↑</kbd><kbd class="spot-kbd">↓</kbd> Pilih</span>
+            <span><kbd class="spot-kbd">Enter</kbd> Buka</span>
+            <span><kbd class="spot-kbd">Esc</kbd> Tutup</span>
+            <span><kbd class="spot-kbd">Alt+Space</kbd> Global</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar + MomoNote Quick Memo & Notification Shortcuts -->
+      <div class="ba-modal" id="modal-calendar" role="dialog" aria-modal="true" style="width:660px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Kalender &amp; MomoNote</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="cal-layout">
+            <div class="cal-panel">
+              <div class="cal-clock-big" id="calClockBig">12:00</div>
+              <div class="cal-date-sub" id="calDateSub">Rabu, 30 Desember 2026</div>
+              <div class="cal-nav">
+                <button type="button" class="dock-move-btn" id="calPrevBtn" title="Bulan sebelumnya">&lsaquo;</button>
+                <span class="cal-month-label" id="calMonthLabel">Desember 2026</span>
+                <button type="button" class="dock-move-btn" id="calNextBtn" title="Bulan berikutnya">&rsaquo;</button>
+              </div>
+              <div class="cal-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+              <div class="cal-grid" id="calGrid"></div>
+              <div class="cal-quick-btns">
+                <button type="button" class="ba-btn ba-btn-ghost" id="calNotifBtn" style="height:30px;padding:0 10px;font-size:10.5px;">Notif (Win+N)</button>
+                <button type="button" class="ba-btn ba-btn-ghost" id="calClipBtn" style="height:30px;padding:0 10px;font-size:10.5px;">Clipboard (Win+V)</button>
+                <button type="button" class="ba-btn ba-btn-cyan" id="calDesktopBtn" style="height:30px;padding:0 10px;font-size:10.5px;">Desktop</button>
+              </div>
+            </div>
+
+            <div class="memo-panel">
+              <div class="memo-header">
+                <span class="memo-title">MOMONOTE &bull; TO-DO</span>
+                <span class="list-item-tag" id="memoCountTag">0</span>
+              </div>
+              <form class="memo-form" id="memoForm">
+                <input type="text" class="ba-input" id="memoInput" maxlength="120" placeholder="Tulis catatan cepat Sensei..." autocomplete="off" />
+                <button type="submit" class="ba-btn ba-btn-cyan" style="height:34px;padding:0 12px;font-size:11px;flex-shrink:0;">Simpan</button>
+              </form>
+              <div class="memo-list" id="memoList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schale Files Drawer (Desktop, Downloads, Documents) -->
+      <div class="ba-modal" id="modal-files" role="dialog" aria-modal="true" style="width:580px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Schale Files</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body">
+          <div class="modal-tabs" id="filesTabs">
+            <button type="button" class="modal-tab active" data-fscope="desktop">Desktop</button>
+            <button type="button" class="modal-tab" data-fscope="downloads">Downloads</button>
+            <button type="button" class="modal-tab" data-fscope="documents">Documents</button>
+          </div>
+          <div class="start-search-wrap" style="margin-bottom:10px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+            <input type="text" class="ba-input" id="filesSearchInput" placeholder="Filter nama file..." autocomplete="off" />
+          </div>
+          <div class="files-list" id="filesList"></div>
+          <div class="qs-footer">
+            <span id="filesCountText" style="font-size:11px;color:var(--ba-muted);font-weight:700;">0 file</span>
+            <button type="button" class="ba-btn ba-btn-cyan" id="openFilesFolderBtn" style="height:32px;padding:0 14px;">Buka di Explorer</button>
+          </div>
+        </div>
+      </div>
+      <!-- Shortcuts & Commands Cheat Sheet -->
+      <div class="ba-modal" id="modal-shortcuts" role="dialog" aria-modal="true" style="width:660px;display:none;">
+        <div class="ba-modal-head">
+          <div class="ba-modal-title">Shortcuts &amp; Commands</div>
+          <button type="button" class="ba-modal-close" data-close-modal>&times;</button>
+        </div>
+        <div class="ba-modal-body" style="max-height:76vh;overflow-y:auto;">
+          <div class="shortcut-sheet-grid">
+            <section class="sc-group">
+              <div class="sc-group-title">GLOBAL &amp; NAVIGASI</div>
+              <button type="button" class="sc-item clickable" data-sc-action="spotlight">
+                <span class="sc-keys"><kbd>Alt</kbd><kbd>Space</kbd></span>
+                <span class="sc-desc">Buka Spotlight Global</span>
+              </button>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>B</kbd></span>
+                <span class="sc-desc">BA-Lobby &harr; Windows Normal</span>
+              </div>
+              <button type="button" class="sc-item clickable" data-sc-action="spotlight">
+                <span class="sc-keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+                <span class="sc-desc">Quick Search di lobby</span>
+              </button>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>?</kbd></span>
+                <span class="sc-desc">Buka Cheat Sheet ini</span>
+              </div>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Esc</kbd></span>
+                <span class="sc-desc">Tutup modal / popup aktif</span>
+              </div>
+            </section>
+
+            <section class="sc-group">
+              <div class="sc-group-title">PERINTAH SPOTLIGHT</div>
+              <button type="button" class="sc-item clickable" data-sc-action="spotlight-l2d">
+                <span class="sc-keys"><kbd>l2d &lt;nama&gt;</kbd></span>
+                <span class="sc-desc">Ganti L2D instan (mis. <em>l2d mika</em>)</span>
+              </button>
+              <button type="button" class="sc-item clickable" data-sc-action="l2d-random">
+                <span class="sc-keys"><kbd>l2d random</kbd></span>
+                <span class="sc-desc">Acak L2D dari Favorit</span>
+              </button>
+              <button type="button" class="sc-item clickable" data-sc-action="spotlight-calc">
+                <span class="sc-keys"><kbd>1920/1.25</kbd></span>
+                <span class="sc-desc">Kalkulator instan &amp; salin hasil</span>
+              </button>
+              <button type="button" class="sc-item clickable" data-sc-action="files">
+                <span class="sc-keys"><kbd>files</kbd></span>
+                <span class="sc-desc">Buka Schale Files (Desktop/Downloads)</span>
+              </button>
+              <button type="button" class="sc-item clickable" data-sc-action="calendar">
+                <span class="sc-keys"><kbd>kalender</kbd></span>
+                <span class="sc-desc">Buka Kalender &amp; MomoNote</span>
+              </button>
+            </section>
+
+            <section class="sc-group">
+              <div class="sc-group-title">AKSI KLIK &amp; KLIK KANAN</div>
+              <button type="button" class="sc-item clickable" data-sc-action="calendar">
+                <span class="sc-keys"><kbd>Klik Jam</kbd></span>
+                <span class="sc-desc">Kalender &amp; MomoNote</span>
+              </button>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Kanan Jam</kbd></span>
+                <span class="sc-desc">Show Desktop Lobby</span>
+              </div>
+              <button type="button" class="sc-item clickable" data-sc-action="l2d-picker">
+                <span class="sc-keys"><kbd>Klik L2D</kbd></span>
+                <span class="sc-desc">Buka 280 Memorial Lobby</span>
+              </button>
+              <button type="button" class="sc-item clickable" data-sc-action="l2d-random">
+                <span class="sc-keys"><kbd>Kanan L2D</kbd></span>
+                <span class="sc-desc">Acak karakter Favorit</span>
+              </button>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Kanan App</kbd></span>
+                <span class="sc-desc">Menu Fokus / Min / Pin / Tutup</span>
+              </div>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Kanan Snip</kbd></span>
+                <span class="sc-desc">Simpan PNG karakter aktif</span>
+              </div>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Klik Karakter</kbd></span>
+                <span class="sc-desc">Animasi Talk + Voice JP</span>
+              </div>
+            </section>
+
+            <section class="sc-group">
+              <div class="sc-group-title">PINTASAN WINDOWS CEPAT</div>
+              <button type="button" class="sc-item clickable" data-sc-action="win_n">
+                <span class="sc-keys"><kbd>Win</kbd><kbd>N</kbd></span>
+                <span class="sc-desc">Notification Center</span>
+              </button>
+              <button type="button" class="sc-item clickable" data-sc-action="win_v">
+                <span class="sc-keys"><kbd>Win</kbd><kbd>V</kbd></span>
+                <span class="sc-desc">Clipboard History</span>
+              </button>
+              <button type="button" class="sc-item clickable" data-sc-action="win_a">
+                <span class="sc-keys"><kbd>Win</kbd><kbd>A</kbd></span>
+                <span class="sc-desc">Quick Settings Windows 11</span>
+              </button>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Win</kbd><kbd>K</kbd></span>
+                <span class="sc-desc">Cast layar nirkabel</span>
+              </div>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Win</kbd><kbd>P</kbd></span>
+                <span class="sc-desc">Mode Project / dual monitor</span>
+              </div>
+              <div class="sc-item">
+                <span class="sc-keys"><kbd>Kanan Windows</kbd></span>
+                <span class="sc-desc">Keluar ke Windows Normal</span>
+              </div>
+            </section>
+          </div>
+          <div class="qs-footer">
+            <span style="font-size:11px;color:var(--ba-muted);font-weight:700;">Tip: Klik item berlatar biru untuk langsung mencobanya.</span>
+            <button type="button" class="ba-btn ba-btn-cyan" data-close-modal style="height:32px;padding:0 16px;">TUTUP</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Running Apps Context Menu (Horizontal frosted BA strip, fits cleanly inside dock region) -->
+    <div class="run-ctx-menu" id="runningContextMenu" role="menu">
+      <button type="button" data-rctx="focus">Fokus</button>
+      <button type="button" data-rctx="min">Min</button>
+      <button type="button" data-rctx="pin">Pin</button>
+      <button type="button" class="danger" data-rctx="close">Tutup</button>
+    </div>
+
+    <div class="ba-toast" id="baToast"><span id="baToastText"></span></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
